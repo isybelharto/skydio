@@ -1,0 +1,78 @@
+.center,.overlay{font:var(--workspace-text)/1.5 var(--workspace-font);display:grid;place-items:center;padding:20px;color:#1c2a3b}
+.center{min-height:100dvh;background:linear-gradient(#142b3e70,#142b3e70),url('/assets/og-image.png') center/cover,#e8eef2}
+.overlay{position:fixed;inset:0;background:#15263255;z-index:20}
+.form{box-sizing:border-box;width:min(100%,370px);display:grid;gap:14px;background:white;padding:28px;border:1px solid #dce4e9;border-radius:12px}
+.form h1,.form h2{font-size:19px;margin:0}.form label{display:grid;gap:4px}.form input,.form button{font:inherit;padding:9px;border:1px solid #b5c4c9;border-radius:6px}.form button{background:#125e54;color:white;cursor:pointer}.form p{margin:0}.form a{color:#195c65}
+
+
+:global(body):has(.login:not(.erpLogin)) { margin:0; background:#1b2025; }
+.login {
+  min-height:100dvh; box-sizing:border-box; display:grid; place-items:center;
+  padding:24px 16px; background:#1b2025; color:#edf1f5; color-scheme:dark;
+  font:14px/1.5 var(--workspace-font);
+}
+.loginCard, .loginCard * { box-sizing:border-box; }
+.loginCard {
+  width:min(448px,100%); padding:32px; display:grid; gap:20px;
+  background:#1a1b1e; border:1px solid #31353a; border-radius:7px;
+}
+.loginCard header { text-align:center; margin-bottom:4px; }
+.loginCard header img { width:min(205px,75%); height:auto; display:block; margin:0 auto; }
+.loginField { display:grid; gap:6px; }
+.loginField label { color:#d2dbe4; font-size:13px; font-weight:600; }
+.loginField input {
+  width:100%; height:42px; padding:9px 12px; border:1px solid #41464e;
+  border-radius:6px; background:#191b1e; color:#eef2f6; font:inherit;
+}
+.loginField input::placeholder { color:#97a5b4; }
+.loginField input:autofill { box-shadow:inset 0 0 0 60px #222932; -webkit-text-fill-color:#eef2f6; }
+.password { position:relative; }
+.password > svg { position:absolute; top:50%; left:12px; transform:translateY(-50%); color:#a1b0bc; pointer-events:none; }
+.password input { padding-inline:36px 44px; }
+.password button { position:absolute; inset:0 0 0 auto; width:42px; display:grid; place-items:center; border:0; background:transparent; color:#b9c7d3; cursor:pointer; }
+.loginSubmit { width:100%; height:42px; background:#25364d; color:#fff; font:600 14px/1 var(--workspace-font); border:1px solid #34465c; cursor:pointer; }
+.loginSubmit:hover { background:#304663; }
+.loginCard :focus-visible { outline:2px solid #68cdd0; outline-offset:2px; }
+.loginMessage { margin:0; color:#f2d4ac; }
+@media(max-width:450px){.loginCard{padding:26px 20px;}}
+
+.erpLogin {
+  min-height:100dvh;
+  background:#f6f7fa;
+  color:var(--color-foreground);
+  color-scheme:light;
+  font:14px/1.5 var(--workspace-font);
+}
+.erpLogin .loginCard {
+  width:min(410px,100%);
+  gap:16px;
+  background:var(--color-background);
+  border-color:var(--color-border);
+  border-radius:12px;
+  box-shadow:0 1px 2px #17263b0d;
+}
+.erpLogin .loginCard header { margin-bottom:8px; }
+.erpLogin .loginCard header img { width:min(180px,75%); }
+.erpLogin .loginField label { color:var(--color-foreground); }
+.erpLogin .loginField input {
+  border-color:#c3cfdd;
+  background:var(--color-background);
+  color:var(--color-foreground);
+}
+.erpLogin .loginField input::placeholder { color:var(--color-muted-foreground); }
+.erpLogin .loginField input:autofill {
+  box-shadow:inset 0 0 0 60px var(--color-accent);
+  -webkit-text-fill-color:var(--color-foreground);
+}
+.erpLogin .password > svg, .erpLogin .password button { color:var(--color-muted-foreground); }
+.erpLogin .password button:hover { color:var(--color-primary); }
+.erpLogin .loginSubmit {
+  border-color:transparent;
+  background:var(--color-primary);
+  color:var(--color-primary-foreground);
+  font:600 14px/1.25 var(--workspace-heading-font);
+}
+.erpLogin .loginSubmit:hover { background:#1d4875; }
+.erpLogin .loginSubmit:disabled { cursor:wait; }
+.erpLogin .loginCard :focus-visible { outline-color:var(--color-ring); }
+.erpLogin .loginMessage { color:var(--color-foreground); }

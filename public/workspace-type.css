@@ -1,0 +1,19 @@
+@font-face {
+  font-family: Inter;
+  src: url('/studio/fonts/inter-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --workspace-font: Inter, "Segoe UI", Arial, sans-serif;
+  --workspace-text: 13px;
+  --workspace-label: 12px;
+}
+
+[data-slot="dropdown-menu-content"], [data-slot="dialog-content"],
+[data-slot="popover-content"], [data-slot="select-content"] {
+  font-family: var(--workspace-font);
+  font-size: var(--workspace-text);
+}

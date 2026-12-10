@@ -1,0 +1,4 @@
+.managed-portfolio { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 24px; margin-block: 20px 40px; }
+.managed-portfolio video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #101923; border-radius: 8px; object-fit: contain; }
+.managed-portfolio article { min-width: 0; overflow-wrap: anywhere; }
+.managed-portfolio article p { margin-block: 8px; }
