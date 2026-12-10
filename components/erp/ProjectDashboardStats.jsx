@@ -46,11 +46,12 @@ export default function ProjectDashboardStats({project,members=[],refreshProject
     </section>
     {stats&&<>
       <div className="grid min-w-0 gap-3 xl:grid-cols-2">
-        <section><h2 className="font-semibold">Katalog aset</h2><p className="module-note mt-1">{stats.figurants} entri figuran termasuk dalam Character Sheet.</p>
+        <section><h2 className="font-semibold">Katalog aset dan dialog</h2><p className="module-note mt-1">{stats.figurants} entri figuran termasuk dalam Character Sheet.</p>
           <Table><TableHeader><TableRow>{['Kategori','Jumlah','Ada media','Disetujui'].map(label=><TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
             <TableBody>{stats.categories.map(row=><TableRow key={row.category}><TableCell><details><summary className="cursor-pointer font-medium">{row.category}</summary>
-              <ul className="mt-2 grid gap-1 text-xs text-muted-foreground">{row.types.map(item=><li key={item.type}>{item.type}: {item.count}</li>)}</ul></details></TableCell>
-              <TableCell>{number.format(row.total)}</TableCell><TableCell>{number.format(row.withMedia)}</TableCell><TableCell>{number.format(row.approved)}</TableCell></TableRow>)}</TableBody></Table>
+              <ul className="mt-2 grid gap-2 text-xs text-muted-foreground">{row.types.map(item=><li key={item.type}><span className="font-medium">{row.category==='Aset Audio'&&item.type==='Voice Over & Dialogue'?'Katalog suara':item.type}</span><span className="block">{number.format(item.count)} entri · {number.format(item.withMedia)} ada media · {number.format(item.approved)} disetujui</span></li>)}</ul></details></TableCell>
+              <TableCell>{number.format(row.total)}</TableCell><TableCell>{number.format(row.withMedia)}</TableCell><TableCell>{number.format(row.approved)}</TableCell></TableRow>)}<TableRow><TableCell><details open><summary className="cursor-pointer font-medium">Dialog / Voice Over per Scene</summary><ul className="mt-2 grid gap-2 text-xs text-muted-foreground">{stats.perEpisode.filter(episode=>episode.dialogues>0).map(episode=><li key={episode.id}><Link className="text-primary hover:underline" href={audioHref({episode:episode.id})}>EP{String(episode.number).padStart(2,'0')} · {episode.title}</Link><span className="block">{number.format(episode.dialogues)} dialog · {number.format(episode.audio)} MP3 · {number.format(episode.audioApproved)} disetujui</span></li>)}</ul></details></TableCell><TableCell>{number.format(stats.dialogues)}</TableCell><TableCell>{number.format(stats.audio)}</TableCell><TableCell>{number.format(stats.audioApproved)}</TableCell></TableRow></TableBody></Table>
+          <p className="module-note mt-3">{number.format(stats.assets)} aset katalog · {number.format(stats.dialogues)} dialog per Scene. MP3 dihitung dari take aktif.</p>
           {!stats.assets&&<p className="module-note mt-3">Belum ada aset pada proyek ini.</p>}
         </section>
         <section><h2 className="font-semibold">Kesiapan aset dan shot</h2>
