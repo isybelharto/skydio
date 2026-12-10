@@ -1,6 +1,7 @@
 "use client";
+import ErpPagination from "../ui/erp-pagination";
 import {useEffect,useState} from "react";
-import {ArrowUpRight,ChevronLeft,ChevronRight,Search} from "lucide-react";
+import {ArrowUpRight,Search} from "lucide-react";
 import {sceneTableRows,scenePage} from "@/lib/erp/scene-table.mjs";
 import {Button} from "../ui/button";
 import {Input} from "../ui/input";
@@ -21,8 +22,6 @@ export default function ProjectSceneTable({project}){
   },[project,attempt]);
   const result=scenePage(sceneTableRows(data,{query,episode}),page);
   const href=id=>"/project?"+new URLSearchParams({project,tab:"storyline",scene:id}).toString();
-  const first=Math.max(1,Math.min(result.page-2,result.pages-4));
-  const pageNumbers=Array.from({length:Math.min(5,result.pages)},(_,index)=>first+index);
   return <div className="grid min-w-0 gap-4">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="relative w-full sm:max-w-sm"><Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" aria-hidden="true"/>
@@ -52,11 +51,7 @@ export default function ProjectSceneTable({project}){
       </Table>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
         <p role="status" aria-live="polite" className="text-xs text-muted-foreground">Menampilkan {result.start}–{result.end} dari {result.total} Scene · 20 per halaman</p>
-        <nav aria-label="Halaman daftar Scene" className="flex flex-wrap items-center gap-1">
-          <Button size="sm" variant="outline" disabled={result.page===1} onClick={()=>setPage(result.page-1)} aria-label="Halaman sebelumnya"><ChevronLeft aria-hidden="true"/></Button>
-          {pageNumbers.map(number=><Button key={number} size="sm" variant={number===result.page?"default":"outline"} aria-label={"Halaman "+number} aria-current={number===result.page?"page":undefined} onClick={()=>setPage(number)}>{number}</Button>)}
-          <Button size="sm" variant="outline" disabled={result.page===result.pages} onClick={()=>setPage(result.page+1)} aria-label="Halaman berikutnya"><ChevronRight aria-hidden="true"/></Button>
-        </nav>
+        <ErpPagination page={result.page} pages={result.pages} onPageChange={setPage} label="Halaman daftar Scene"/>
       </div>
     </>}
   </div>;

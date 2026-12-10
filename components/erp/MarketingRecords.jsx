@@ -1,7 +1,8 @@
 "use client";
+import ErpPagination from "../ui/erp-pagination";
 
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Download, Plus } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import { skydioIpOptions } from "@/lib/erp/skydio-ip.mjs";
 import { maxErpUploadBytes, uploadToCloudeka } from "@/lib/erp/cloudeka-upload.mjs";
 import { Badge } from "../ui/badge";
@@ -59,9 +60,6 @@ export default function MarketingRecords({rows:initialRows,kind,title,project,ca
   const pageCount=Math.max(1,Math.ceil(visible.length/pageSize));
   const currentPage=Math.min(page,pageCount);
   const pageRows=visible.slice((currentPage-1)*pageSize,currentPage*pageSize);
-  const pageWindowSize=Math.min(5,pageCount);
-  const pageWindowStart=Math.max(1,Math.min(currentPage-2,pageCount-pageWindowSize+1));
-  const pageNumbers=Array.from({length:pageWindowSize},(_,index)=>pageWindowStart+index);
 
   function open(row) {
     setNotice("");setError("");setType("ip");setIpName(selectedIp||"Skydio");setReserved(false);
@@ -136,19 +134,10 @@ export default function MarketingRecords({rows:initialRows,kind,title,project,ca
             </div>
           </article>)}
         </div>:<div className={styles.empty}><h3>{search||filter?"Tidak ada konten yang cocok":"Belum ada konten"}</h3><p>{selectedIp?"Konten untuk "+selectedIp+" akan tampil di sini.":"Unggah video atau aset IP untuk memulai koleksi."}</p>{canWrite&&<Button type="button" variant="outline" onClick={()=>open()}>Unggah konten</Button>}</div>}
-        {pageCount>1&&<nav className={styles.pagination} aria-label="Halaman galeri konten">
+        {pageCount>1&&<div className={styles.pagination}>
           <span className={styles.paginationSummary}>Menampilkan {(currentPage-1)*pageSize+1}–{Math.min(currentPage*pageSize,visible.length)} dari {visible.length} konten</span>
-          <div className={styles.paginationControls}>
-            <Button type="button" size="sm" variant="outline" disabled={currentPage===1} onClick={()=>setPage(currentPage-1)}>
-              <ChevronLeft aria-hidden="true"/>Sebelumnya
-            </Button>
-            {pageNumbers.map(number=><Button key={number} type="button" size="sm" variant={currentPage===number?"secondary":"outline"}
-              aria-label={"Halaman "+number} aria-current={currentPage===number?"page":undefined} onClick={()=>setPage(number)}>{number}</Button>)}
-            <Button type="button" size="sm" variant="outline" disabled={currentPage===pageCount} onClick={()=>setPage(currentPage+1)}>
-              Berikutnya<ChevronRight aria-hidden="true"/>
-            </Button>
-          </div>
-        </nav>}
+          <ErpPagination page={currentPage} pages={pageCount} onPageChange={setPage} label="Halaman galeri konten"/>
+        </div>}
       </div>
       <aside className={styles.ipPanel} aria-label="IP Skydio">
         <h3>IP Skydio</h3><p>Pilih koleksi konten</p>

@@ -1,7 +1,8 @@
 "use client";
+import ErpPagination from "../ui/erp-pagination";
 
 import { useEffect, useRef, useState } from "react";
-import { CircleX, Clock3, LockKeyhole, Check, ChevronDown, ChevronLeft, ChevronRight, FileSpreadsheet, FileVideo, Image as ImageIcon, Info, MessageSquare, Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import { CircleX, Clock3, LockKeyhole, Check, ChevronDown, ChevronRight, FileSpreadsheet, FileVideo, Image as ImageIcon, Info, MessageSquare, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import {assetCodeOptions,filterAssetCodes} from "@/lib/erp/asset-code-filter.mjs";
 import { assetPage } from "@/lib/erp/asset-pagination.mjs";
 import { assetGroups } from "@/lib/erp/studio-asset-types.mjs";
@@ -990,14 +991,7 @@ export default function ProjectStudioPanel({project,kind,assetGroup,refreshProje
         <p role="status" aria-live="polite" className="text-xs text-muted-foreground">
           Menampilkan {assetResult.start}–{assetResult.end} dari {assetResult.total} aset · 15 per halaman
         </p>
-        <nav aria-label="Halaman daftar aset" className="flex flex-wrap items-center gap-1">
-          <Button type="button" size="sm" variant="outline" disabled={assetResult.page===1} onClick={()=>goToAssetPage(1)} aria-label="Halaman pertama">Pertama</Button>
-          <Button type="button" size="sm" variant="outline" disabled={assetResult.page===1} onClick={()=>goToAssetPage(assetResult.page-1)} aria-label="Halaman sebelumnya"><ChevronLeft aria-hidden="true"/></Button>
-          {assetResult.numbers.map(number=><Button key={number} type="button" size="sm" variant={number===assetResult.page?"default":"outline"}
-            aria-label={"Halaman "+number} aria-current={number===assetResult.page?"page":undefined} onClick={()=>goToAssetPage(number)}>{number}</Button>)}
-          <Button type="button" size="sm" variant="outline" disabled={assetResult.page===assetResult.pages} onClick={()=>goToAssetPage(assetResult.page+1)} aria-label="Halaman berikutnya"><ChevronRight aria-hidden="true"/></Button>
-          <Button type="button" size="sm" variant="outline" disabled={assetResult.page===assetResult.pages} onClick={()=>goToAssetPage(assetResult.pages)} aria-label="Halaman terakhir">Terakhir</Button>
-        </nav>
+        <ErpPagination page={assetResult.page} pages={assetResult.pages} onPageChange={goToAssetPage} label="Halaman daftar aset"/>
       </div>}
       </>}
     </section>}

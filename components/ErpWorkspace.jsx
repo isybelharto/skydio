@@ -1,4 +1,5 @@
 'use client';
+import ErpPagination from "./ui/erp-pagination";
 import Link from 'next/link';
 import { pmPath, readPmRoute } from '../lib/pm-routes';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from './ui/table';
@@ -33,7 +34,7 @@ function Records({rows,open,empty='Belum ada catatan.',money=false}){
   const last=Math.max(1,Math.ceil(rows.length/12)), current=Math.min(page,last);
   return <><div className={styles.scroll}><Table><TableHeader><TableRow><TableHead>Nama / referensi</TableHead><TableHead>Status</TableHead><TableHead>Tenggat</TableHead>{money&&<TableHead>Nilai</TableHead>}</TableRow></TableHeader>
     <TableBody>{rows.slice((current-1)*12,current*12).map(r=><TableRow key={r.id}><TableCell><button className={styles.rowLink} onClick={()=>open(r)}>{r.title}</button><small>{r.party || r.kind}</small></TableCell><TableCell><Badge variant="secondary" className={styles.tag} data-state={r.kind==='Invoice'?invoiceState(r):r.status}>{r.kind==='Invoice'?invoiceState(r):r.status}</Badge></TableCell><TableCell>{date(r.due_date)}</TableCell>{money&&<TableCell>{rupiah(r.kind==='Invoice'?balance(r):r.amount)}</TableCell>}</TableRow>)}</TableBody></Table></div>
-    {!rows.length&&<p className={styles.empty}>{empty}</p>}{rows.length>12&&<footer><button disabled={current===1} onClick={()=>setPage(current-1)}>Sebelumnya</button> {current} / {last} <button disabled={current===last} onClick={()=>setPage(current+1)}>Berikutnya</button></footer>}</>;
+    {!rows.length&&<p className={styles.empty}>{empty}</p>}{rows.length>12&&<footer><ErpPagination page={current} pages={last} onPageChange={setPage} label="Halaman daftar catatan"/></footer>}</>;
 }
 
 function Summary({data,items,open,switchTo}){
