@@ -12,4 +12,6 @@ Apply `supabase/migrations/20261211010000_project_dialogues.sql` through the nor
 
 Brick → Dialog uses one square per dialogue and the presence of the active MP3 take, independently of approval. Existing voice assets and their files are retained.
 
+Shot panels read the same dialogue records through the scene-scoped Studio endpoint. Audio prompts are derived from the current speaker identity, voice type, dialogue and expression segments; they are not copied into the visual master or shot prompt. Unassigned scene dialogue requires an explicit same-scene shot link. A line can be linked to several shots. Existing shot dialogue text remains available as a collapsed legacy note.
+
 Validation: `node --test dialogues.test.mjs project-brick.test.mjs`. The production activation script also includes transactional database role checks whose synthetic changes roll back before commit.

@@ -22,7 +22,7 @@ async function handle(request) {
     const project=params.get("project");
     if(params.has("dialogues")){
       const dialogues=dialoguesService({...runtime,storage:erpFileStorage()},session);
-      if(request.method==="GET")return reply(params.has("media")?await dialogues.media(project,params.get("media")):await dialogues.read(project));
+      if(request.method==="GET")return reply(params.has("media")?await dialogues.media(project,params.get("media")):await dialogues.read(project,params.get("scene")));
       let body;try{body=await request.json();}catch{return reply({error:"Form dialog tidak valid."},400);}
       return reply(await dialogues.write(project,body));
     }

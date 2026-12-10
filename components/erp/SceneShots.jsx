@@ -1,8 +1,9 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {Download,Plus,Save} from "lucide-react";
-import {separateShotDialogue,dialogueVoiceAssets} from "@/lib/erp/shot-dialogue.mjs";
+import {Plus,Save} from "lucide-react";
+import {separateShotDialogue} from "@/lib/erp/shot-dialogue.mjs";
 import {Button} from "../ui/button";
+import ShotDialoguePanel from "./ShotDialoguePanel";
 import {Input} from "../ui/input";
 import {Dialog,DialogContent,DialogHeader,DialogTitle} from "../ui/dialog";
 
@@ -19,7 +20,6 @@ export default function SceneShots({project,scene,assets,canEdit,upload}){
   const [active,setActive]=useState(""),[files,setFiles]=useState({}),[busy,setBusy]=useState(false);
   const [error,setError]=useState(""),[notice,setNotice]=useState(""),[search,setSearch]=useState(""),[preview,setPreview]=useState(null);
   const [showCatalog,setShowCatalog]=useState(false);
-  const [voicePreview,setVoicePreview]=useState(null),[voiceBusy,setVoiceBusy]=useState("");
   const lock=useRef(false);
   const load=async(signal)=>{
     const row=await request(endpoint,undefined,signal);
@@ -28,7 +28,7 @@ export default function SceneShots({project,scene,assets,canEdit,upload}){
     setActive(current=>row.payload?.shots?.some(shot=>shot.id===current)?current:row.payload?.shots?.[0]?.id||"");
     setLoaded(true);setError("");
   };
-  useEffect(()=>{const controller=new AbortController();setLoaded(false);setVoicePreview(null);setFiles({});setNotice("");load(controller.signal).catch(cause=>{if(!controller.signal.aborted)setError(cause.message);});return()=>controller.abort();},[endpoint]);
+  useEffect(()=>{const controller=new AbortController();setLoaded(false);setFiles({});setNotice("");load(controller.signal).catch(cause=>{if(!controller.signal.aborted)setError(cause.message);});return()=>controller.abort();},[endpoint]);
   const shot=draft.shots.find(item=>item.id===active);
   const update=(field,value)=>{setNotice("");setDraft(current=>({...current,shots:current.shots.map(item=>item.id===active?{...item,[field]:value}:item)}));};
   const add=()=>{
@@ -56,17 +56,6 @@ export default function SceneShots({project,scene,assets,canEdit,upload}){
     try{setPreview(await request(endpoint+"&clip="+encodeURIComponent(shot.clip.key)));}
     catch(cause){setError(cause.message);}
   }
-  async function openVoice(asset){
-    if(!asset.Media?.key)return;
-    setVoiceBusy(asset.id);setError("");
-    try{
-      const params=new URLSearchParams({project,media:asset.Media.key,type:asset.Media.type||"audio/mpeg",name:asset.Media.name||asset["Nama aset"]});
-      const result=await request("/api/erp-project-studio?"+params);
-      setVoicePreview({...result,title:asset["Nama aset"],name:asset.Media.name||asset["Nama aset"]});
-    }catch(cause){setError(cause.message);}
-    finally{setVoiceBusy("");}
-  }
-  const voices=dialogueVoiceAssets(shot?.dialogue,assets);
   const selectedIds=new Set(shot?.assets||[]);
   const referenceCodes=new Set(shot?.assetCodes||[]);
   const matches=assets.filter(asset=>(showCatalog||selectedIds.has(asset.id)||referenceCodes.has(asset.Kode))&&
@@ -114,26 +103,11 @@ export default function SceneShots({project,scene,assets,canEdit,upload}){
               </label>
             </div>
           </section>
-          <label className="grid gap-1 text-sm">Dialog / Voice Over<textarea className={inputClass} value={shot.dialogue} placeholder="Dialog dan kode karakter, jika ada…" onChange={event=>update("dialogue",event.target.value)}/></label>
+          {shot.dialogue?.trim()&&<details className="rounded-md border border-border p-3"><summary className="cursor-pointer text-sm">Catatan dialog lama Shot</summary><p className="my-2 text-xs text-muted-foreground">Catatan sebelumnya dipertahankan. Dialog dan ekspresi terbaru dikelola melalui tabel Audio dan relasi di bawah.</p><textarea readOnly aria-label="Catatan dialog lama Shot" className={inputClass} value={shot.dialogue}/></details>}
           <label className="grid gap-1 text-sm">Unggah clip<Input key={shot.id} type="file" accept="video/*,.mp4,.webm,.mov,.m4v,.ogv" onChange={event=>setFiles(current=>({...current,[shot.id]:event.target.files?.[0]||null}))}/></label>
           {files[shot.id]&&<p className="text-sm">File baru · {files[shot.id].name}</p>}
         </fieldset>
-        {shot.dialogue?.trim()&&<section className="grid gap-3 rounded-md border border-border p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Voice Over dari aset karakter</h3>
-            <Button asChild size="sm" variant="outline"><a href={"/project?"+new URLSearchParams({project,tab:"asset","asset-group":"audio"})}>Buka aset Audio</a></Button>
-          </div>
-          {!voices.length&&<p className="text-sm text-muted-foreground">Cantumkan kode karakter dalam dialog, misalnya [GT-CHAR-002], untuk menemukan Voice Over.</p>}
-          {voices.map(speaker=><div key={speaker.code} className="grid gap-2 border-t border-border pt-2">
-            <p className="text-sm font-medium">{speaker.name} <span className="font-normal text-muted-foreground">· {speaker.code}</span></p>
-            {!speaker.voices.length&&<p className="text-xs text-muted-foreground">{speaker.characterId?"Belum ada aset Voice Over yang terhubung ke karakter ini.":"Kode karakter belum tersedia di katalog aset proyek."}</p>}
-            {speaker.voices.map(voice=><div key={voice.id} className="flex flex-wrap items-center justify-between gap-2 rounded bg-muted/40 p-2 text-sm">
-              <div className="min-w-0"><p className="break-words">{voice["Nama aset"]}</p><p className="text-xs text-muted-foreground">{!voice.Media?.key?"Berkas audio belum diunggah.":voice["Asset lock"]==="Approved"?"Disetujui · siap diunduh":"Menunggu persetujuan untuk unduh."}</p></div>
-              <Button type="button" size="sm" variant="outline" disabled={!voice.Media?.key||voiceBusy===voice.id} onClick={()=>openVoice(voice)}>
-                {voiceBusy===voice.id?"Memuat…":"Putar Voice Over"}
-              </Button>
-            </div>)}
-          </div>)}
-        </section>}
+        <ShotDialoguePanel project={project} sceneId={scene.id} shotId={shot.id} shotCode={shot.code} shotRevision={revision} canEdit={canEdit}/>
         {shot.clip&&<Button type="button" variant="outline" className="w-fit" onClick={showClip}>Tampilkan clip · {shot.clip.name}</Button>}
       </div>}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
@@ -142,9 +116,6 @@ export default function SceneShots({project,scene,assets,canEdit,upload}){
       </div>
     </>}
     {preview&&<Dialog open onOpenChange={open=>{if(!open)setPreview(null);}}><DialogContent className="sm:max-w-3xl"><DialogHeader><DialogTitle>Clip shot</DialogTitle></DialogHeader><video controls controlsList="nodownload" src={preview.url} className="max-h-[65vh] w-full"/>{preview.downloadUrl&&<Button asChild variant="outline"><a href={preview.downloadUrl}>Unduh clip</a></Button>}</DialogContent></Dialog>}
-    {voicePreview&&<Dialog open onOpenChange={open=>{if(!open)setVoicePreview(null);}}><DialogContent><DialogHeader><DialogTitle>{voicePreview.title}</DialogTitle></DialogHeader>
-      {voicePreview.url?<audio controls controlsList="nodownload" preload="metadata" src={voicePreview.url} className="w-full"/>:<p className="text-sm text-muted-foreground">Pratinjau audio belum tersedia.</p>}
-      {voicePreview.canDownload&&voicePreview.downloadUrl?<Button asChild variant="outline"><a href={voicePreview.downloadUrl} download={voicePreview.name}><Download aria-hidden="true"/>Unduh Voice Over</a></Button>:<p className="text-sm text-muted-foreground">Unduh aktif setelah aset disetujui.</p>}
-    </DialogContent></Dialog>}
+
   </section>;
 }
