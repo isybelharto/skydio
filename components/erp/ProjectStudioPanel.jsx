@@ -10,6 +10,7 @@ import { assetTypes, schema } from "@/lib/pm-production";
 import { uploadToCloudeka } from "@/lib/erp/cloudeka-upload.mjs";
 import ProjectRecordEditor from "../ProjectRecordEditor";
 import SceneShots from "./SceneShots";
+import ProjectDialoguePanel from "./ProjectDialoguePanel";
 import AssetMediaGallery from "./AssetMediaGallery";
 import {saveAssetWithRevision} from "@/lib/erp/asset-save.mjs";
 import {assetLockPresentation} from "@/lib/erp/asset-lock-presentation.mjs";
@@ -816,6 +817,7 @@ export default function ProjectStudioPanel({project,kind,assetGroup,refreshProje
               </PopoverContent>
             </Popover>
           </div>
+          {!voiceOverAssetType&&<>
           <Input type="search" className="min-w-0 flex-[1_1_11rem] sm:max-w-xs" aria-label="Cari aset"
             placeholder="Cari aset…" value={query} onChange={event=>setQuery(event.target.value)}/>
           <label htmlFor="studio-asset-code" className="grid min-w-40 gap-1 text-sm [&_[data-slot=native-select-wrapper]]:w-full">
@@ -834,6 +836,7 @@ export default function ProjectStudioPanel({project,kind,assetGroup,refreshProje
               <Button type="button" onClick={()=>{setVoiceBulkOpen(true);setVoiceBulkError("");setVoiceBulkProgress("");}}><FileSpreadsheet/> Tambah Bulk Voice Over</Button>
             </>:<Button type="button" onClick={event=>openEditor(event,kind)}><Plus/> Tambah aset</Button>}
           </div>}
+          </>}
         </div>
       </> : <>
       <div className="project-toolbar"><div><h2>{isStory?"Daftar plot":kind}</h2>
@@ -849,6 +852,7 @@ export default function ProjectStudioPanel({project,kind,assetGroup,refreshProje
         <span className="module-note self-center">{found.length} {titles[kind]}</span>
       </div>
       </>}
+      {voiceOverAssetType?<ProjectDialoguePanel project={project} legacyCount={found.length}/>:<>
       {feedback&&<p role="status" className="mb-2">{feedback}</p>}
       {error&&!draft&&!confirm&&<p role="alert" className="mb-2">{error}</p>}
       {!found.length ? <p className="module-empty">{query||status?"Tidak ada hasil yang cocok.":
@@ -995,6 +999,7 @@ export default function ProjectStudioPanel({project,kind,assetGroup,refreshProje
           <Button type="button" size="sm" variant="outline" disabled={assetResult.page===assetResult.pages} onClick={()=>goToAssetPage(assetResult.pages)} aria-label="Halaman terakhir">Terakhir</Button>
         </nav>
       </div>}
+      </>}
     </section>}
     {bulkOpen&&characterAssetType&&<Dialog open onOpenChange={open=>{if(!bulkBusy){setBulkOpen(open);if(!open){setBulkFile(null);setBulkMediaFiles([]);setBulkError("");setBulkProgress("");}}}}>
       <DialogContent className="max-h-[88dvh] overflow-y-auto sm:max-w-2xl">

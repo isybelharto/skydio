@@ -26,7 +26,9 @@ The VPS serves the ERP through `skydio-erp.service` and Nginx. Git publication d
 
 The database is managed separately in Supabase. Uploaded files are stored separately in Cloudeka. They are not part of this repository. Existing database state must be preserved when deploying application code.
 
-The Approver comment UI and server validation are present. Its database activation remains pending in `supabase/pending/approver_comments.sql`; this file has not been applied by this initial import. Inspect the live function and test authorization before applying it.
+The Approver comment database activation was run manually in Supabase after the initial import. The original script is retained in `supabase/pending/approver_comments.sql` for reference; it is not an outstanding production action.
+
+Dialogue audio is managed per scene and shot. See `docs/dialogues.md` for its tables, authorization model, MP3 takes and deployment requirements. EP01 production dialogue content is kept outside this public repository.
 
 ## Included and excluded files
 

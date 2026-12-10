@@ -6,6 +6,7 @@ import { erpFileStorage } from "@/lib/erp/cloudeka-storage.mjs";
 import { projectStudioMedia } from "@/lib/erp/project-studio-media.mjs";
 import { sceneShotsService } from "@/lib/erp/scene-shots.mjs";
 import { readProductionStats } from "@/lib/erp/project-dashboard.mjs";
+import { dialoguesService } from "@/lib/erp/dialogues.mjs";
 
 export const runtime = "nodejs";
 
@@ -19,6 +20,12 @@ async function handle(request) {
     const studio=projectStudioService(runtime,session);
     const mediaFiles=projectStudioMedia({auth:runtime.auth,client:runtime.client,storage:erpFileStorage()},session);
     const project=params.get("project");
+    if(params.has("dialogues")){
+      const dialogues=dialoguesService({...runtime,storage:erpFileStorage()},session);
+      if(request.method==="GET")return reply(params.has("media")?await dialogues.media(project,params.get("media")):await dialogues.read(project));
+      let body;try{body=await request.json();}catch{return reply({error:"Form dialog tidak valid."},400);}
+      return reply(await dialogues.write(project,body));
+    }
     if(request.method==="GET"&&params.has("brick"))return reply(await studio.brick(project));
     if(request.method==="GET"&&params.has("dashboard"))return reply(await readProductionStats(runtime,session,studio,project));
     if(params.has("shots")){
