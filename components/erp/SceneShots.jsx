@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {Plus,Save} from "lucide-react";
+import {requestedShotId} from "@/lib/erp/dialogue-links.mjs";
 import {separateShotDialogue} from "@/lib/erp/shot-dialogue.mjs";
 import {Button} from "../ui/button";
 import ShotDialoguePanel from "./ShotDialoguePanel";
@@ -25,12 +26,13 @@ export default function SceneShots({project,scene,assets,canEdit,upload}){
     const row=await request(endpoint,undefined,signal);
     if(signal?.aborted)return;
     setDraft(row.payload?{...row.payload,shots:(row.payload.shots||[]).map(separateShotDialogue)}:empty);setRevision(row.revision||0);
-    setActive(current=>row.payload?.shots?.some(shot=>shot.id===current)?current:row.payload?.shots?.[0]?.id||"");
+    setActive(current=>requestedShotId(row.payload?.shots||[],new URLSearchParams(window.location.search).get("shot"),current));
     setLoaded(true);setError("");
   };
   useEffect(()=>{const controller=new AbortController();setLoaded(false);setFiles({});setNotice("");load(controller.signal).catch(cause=>{if(!controller.signal.aborted)setError(cause.message);});return()=>controller.abort();},[endpoint]);
   const shot=draft.shots.find(item=>item.id===active);
   const update=(field,value)=>{setNotice("");setDraft(current=>({...current,shots:current.shots.map(item=>item.id===active?{...item,[field]:value}:item)}));};
+  const selectShot=id=>{setActive(id);setSearch("");setShowCatalog(false);const url=new URL(window.location.href);url.searchParams.set("shot",id);window.history.replaceState(window.history.state,"",url);};
   const add=()=>{
     const next=Math.max(0,...draft.shots.map(item=>Number(item.code.slice(2))||0))+1;
     const row={id:crypto.randomUUID(),code:"SH"+String(next).padStart(3,"0"),timecode:"",framing:"",scenario:"",prompt:"",dialogue:"",assets:[],assetCodes:[],clip:null};
@@ -67,7 +69,7 @@ export default function SceneShots({project,scene,assets,canEdit,upload}){
     {!loaded?<div className="flex items-center gap-3"><p>Memuat shot…</p>{error&&<Button variant="outline" onClick={()=>load().catch(cause=>setError(cause.message))}>Coba lagi</Button>}</div>:<>
       <div className="flex min-w-0 items-center gap-2">
         <div role="tablist" aria-label="Shot dalam Scene" className="flex min-w-0 flex-1 gap-1 overflow-x-auto border-b border-border pb-2">
-          {draft.shots.map(item=><Button key={item.id} id={"shot-tab-"+item.id} type="button" role="tab" aria-selected={active===item.id} aria-controls={"shot-panel-"+item.id} variant={active===item.id?"secondary":"ghost"} size="sm" className="shrink-0" onClick={()=>{setActive(item.id);setSearch("");setShowCatalog(false);}}>{item.code}</Button>)}
+          {draft.shots.map(item=><Button key={item.id} id={"shot-tab-"+item.id} type="button" role="tab" aria-selected={active===item.id} aria-controls={"shot-panel-"+item.id} variant={active===item.id?"secondary":"ghost"} size="sm" className="shrink-0" onClick={()=>selectShot(item.id)}>{item.code}</Button>)}
         </div>
         {canEdit&&<Button type="button" size="sm" variant="outline" disabled={busy||draft.shots.length>=120} onClick={add}><Plus/>Tambah shot</Button>}
       </div>

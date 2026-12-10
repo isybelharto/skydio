@@ -201,6 +201,9 @@ function StorylineWorkspace({data,project,members,canEdit,busy,error,feedback,up
     if(valid||!episodes.length)return;
     const requestedScene=typeof window!=="undefined"?new URLSearchParams(window.location.search).get("scene"):null;
     const requestedEpisode=typeof window!=="undefined"?new URLSearchParams(window.location.search).get("episode"):null;
+    const requestedPlot=typeof window!=="undefined"?new URLSearchParams(window.location.search).get("plot"):null;
+    const targetPlot=plots.find(row=>row.id===requestedPlot);
+    if(targetPlot&&!requestedScene&&!requestedEpisode){setSelection({type:"Plot",id:targetPlot.id});setExpandedEpisodes(new Set([targetPlot.Episode]));setExpandedActs(new Set([keyForAct(targetPlot.Episode,targetPlot.Act)]));setExpandedPlots(new Set([targetPlot.id]));return;}
     const targetEpisode=episodes.find(row=>row.id===requestedEpisode);
     if(targetEpisode&&!requestedScene){setSelection({type:"Episode",id:targetEpisode.id});setExpandedEpisodes(new Set([targetEpisode.id]));return;}
     const firstScene=scenes.find(row=>row.id===requestedScene)||scenes[0];
@@ -221,6 +224,7 @@ function StorylineWorkspace({data,project,members,canEdit,busy,error,feedback,up
     setSelection(node);
     if(typeof window!=="undefined"){
       const url=new URL(window.location.href);
+      url.searchParams.delete("shot");url.searchParams.delete("plot");
       if(node.type==="Scene")url.searchParams.set("scene",node.id);else url.searchParams.delete("scene");
       if(node.type==="Episode")url.searchParams.set("episode",node.id);else url.searchParams.delete("episode");
       window.history.replaceState(window.history.state,"",url);
@@ -422,6 +426,8 @@ export default function ProjectStudioPanel({project,kind,assetGroup,refreshProje
   const [voiceBulkBusy,setVoiceBulkBusy]=useState(false),[voiceBulkError,setVoiceBulkError]=useState(""),[voiceBulkProgress,setVoiceBulkProgress]=useState("");
   const [groupId,setGroupId]=useState(assetGroups.some(group=>group.id===assetGroup)?assetGroup:assetGroups[0].id);
   const [typeIndex,setTypeIndex]=useState(0),[query,setQuery]=useState("");
+  const [catalogTarget,setCatalogTarget]=useState("");
+  useEffect(()=>{if(kind!=="Asset"||!data)return;const id=new URLSearchParams(window.location.search).get("asset");const asset=data.rows.Asset.find(row=>row.id===id);if(!asset)return;const targetGroup=assetGroups.find(group=>group.title===asset.Kategori);const index=assetTypes[asset.Kategori]?.indexOf(asset.Subkategori);if(targetGroup&&index>=0){setGroupId(targetGroup.id);setTypeIndex(index);setCatalogTarget(asset.id);setQuery(asset.Kode||asset["Nama aset"]);}},[project,kind,!!data]);
   const [codeFilter,setCodeFilter]=useState("");
   useEffect(()=>{setCodeFilter("");},[project,kind,groupId,typeIndex]);
   const [assetPaging,setAssetPaging]=useState({scope:"",page:1});
@@ -767,6 +773,7 @@ export default function ProjectStudioPanel({project,kind,assetGroup,refreshProje
   const episodeForPlot=row=>row.Episode||data.rows.Scene.find(item=>item.id===row.Scene)?.Episode||"";
   const plots=data.rows.Storyline.filter(row=>(!episode||episodeForPlot(row)===episode)&&(!actFilter||row.Act===actFilter));
   const matching=(isStory?plots:data.rows[kind]).filter(row=>{
+    if(kind==="Asset"&&catalogTarget&&row.id!==catalogTarget)return false;
     if(kind==="Asset"&&(row.Kategori!==group.title||row.Subkategori!==subcategory))return false;
     if(isStory&&((plot&&row.id!==plot)||(status&&(row["Status video"]||"Pending")!==status)))return false;
     const context=isStory?[
@@ -790,12 +797,13 @@ export default function ProjectStudioPanel({project,kind,assetGroup,refreshProje
       uploadProgress={uploadProgress} openEditor={openEditor} openPreview={openPreview} put={put} reload={reload} refreshProject={refreshProject} upload={upload}
       mediaButton={mediaButton} setError={setError} setFeedback={setFeedback}/>}
     {!isStory&&<section>
+      {catalogTarget&&<p className="mb-3 text-sm text-muted-foreground">Aset yang ditautkan dari dialog. <Button type="button" variant="link" size="sm" onClick={()=>{setCatalogTarget("");setQuery("");const url=new URL(window.location.href);url.searchParams.delete("asset");window.history.replaceState(window.history.state,"",url);}}>Tampilkan semua aset</Button></p>}
       {kind==="Asset" ? <>
         <h2 className="sr-only">Daftar aset</h2>
         <div role="group" aria-label="Kategori aset" className="flex flex-wrap gap-1 border-b border-border pb-3">
           {assetGroups.map(item=><Button key={item.id} type="button" size="sm"
             variant={item.id===groupId?"secondary":"ghost"} aria-label={item.title} aria-pressed={item.id===groupId}
-            onClick={()=>{setGroupId(item.id);setTypeIndex(0);}}>
+            onClick={()=>{setCatalogTarget("");setQuery("");setGroupId(item.id);setTypeIndex(0);}}>
             {assetGroupLabels[item.id]}
           </Button>)}
         </div>
@@ -804,7 +812,7 @@ export default function ProjectStudioPanel({project,kind,assetGroup,refreshProje
             <label htmlFor="studio-asset-type" className="grid min-w-0 flex-1 gap-1 text-sm [&_[data-slot=native-select-wrapper]]:w-full">
               Jenis aset
               <NativeSelect id="studio-asset-type" value={group.types[typeIndex][0]}
-                onChange={event=>setTypeIndex(group.types.findIndex(([id])=>id===event.target.value))}>
+                onChange={event=>{setCatalogTarget("");setQuery("");setTypeIndex(group.types.findIndex(([id])=>id===event.target.value));}}>
                 {group.types.map(([id,title])=><option key={id} value={id}>{title}</option>)}
               </NativeSelect>
             </label>
@@ -853,7 +861,7 @@ export default function ProjectStudioPanel({project,kind,assetGroup,refreshProje
         <span className="module-note self-center">{found.length} {titles[kind]}</span>
       </div>
       </>}
-      {voiceOverAssetType?<ProjectDialoguePanel project={project} legacyCount={found.length}/>:<>
+      {voiceOverAssetType&&!catalogTarget?<ProjectDialoguePanel project={project} legacyCount={found.length}/>:<>
       {feedback&&<p role="status" className="mb-2">{feedback}</p>}
       {error&&!draft&&!confirm&&<p role="alert" className="mb-2">{error}</p>}
       {!found.length ? <p className="module-empty">{query||status?"Tidak ada hasil yang cocok.":

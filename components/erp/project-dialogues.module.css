@@ -1,3 +1,30 @@
 .root{min-width:0}.header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin:18px 0}.header h2{font-size:18px;font-weight:600;margin:0}.header p,.note{font-size:12px;color:var(--color-muted-foreground,#526176);line-height:1.6}.header p{margin:6px 0}.actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.stats{display:flex;flex-wrap:wrap;gap:20px;padding:16px;background:var(--color-muted,#edf1f6);border-radius:8px;font-size:12px}.stats strong{font-size:20px;margin-right:5px}.filters{display:grid;grid-template-columns:minmax(200px,2fr) repeat(4,minmax(140px,1fr));gap:10px;margin:16px 0}.filters input,.filters select{min-height:44px}.root td{vertical-align:top}.root td small{display:block;margin-top:5px;font-size:11px;color:var(--color-muted-foreground,#526176)}.text{white-space:pre-wrap;overflow-wrap:anywhere;min-width:260px;max-width:420px;font-size:13px;line-height:1.6}.direction{white-space:pre-wrap;min-width:180px;max-width:260px;font-size:12px;line-height:1.6;font-family:ui-monospace,monospace}.scene{min-width:200px;max-width:270px;white-space:normal}.audio{display:flex;flex-direction:column;gap:6px;min-width:170px}.audio audio{width:220px;height:40px}.muted{color:var(--color-muted-foreground,#526176);font-size:12px}.footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px;font-size:12px}.error{color:var(--color-destructive,#b42335);font-size:13px}.empty{padding:24px 0}.textarea{display:block;width:100%;min-height:100px;padding:10px;border:1px solid var(--color-border,#dbe4ee);border-radius:6px;font-size:14px;line-height:1.6}.textarea:focus-visible{outline:2px solid var(--color-primary,#245784)}.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.shots label{display:flex;gap:8px;align-items:center;min-height:44px}.shots input{width:18px;height:18px}.note{margin-top:18px}
 @media(max-width:1100px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters input{grid-column:1/-1}}@media(max-width:600px){.filters,.shots{grid-template-columns:1fr}.text{min-width:220px}.stats{gap:12px}.footer .actions{width:100%;justify-content:space-between}}
 .actions button,.audio button{min-height:44px;min-width:44px}
+.root .table{min-width:1540px;font-size:13px;line-height:1.5}
+.root .table th{padding:12px 10px;font-size:12px;white-space:nowrap}
+.root .table td{vertical-align:middle;padding:14px 10px}
+.identity{min-width:155px}.speaker{min-width:150px;max-width:190px;white-space:normal}
+.root .table .scene{min-width:190px;max-width:240px}
+.root .table .text{min-width:240px;max-width:380px}
+.root .table .direction{min-width:170px;max-width:230px;overflow-wrap:anywhere}
+.link{color:var(--color-primary,#245784);text-decoration:none;white-space:normal;line-height:1.5}
+.link:hover{text-decoration:underline;text-underline-offset:3px}
+.link:focus-visible,.shotLink:focus-visible{outline:2px solid var(--color-primary,#245784);outline-offset:3px;border-radius:3px}
+.shotLinks{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:132px;max-width:190px}
+.shotLink{display:inline-flex;align-items:center;min-height:28px;padding:2px 6px;border:1px solid var(--color-border,#dbe4ee);border-radius:5px;color:var(--color-primary,#245784);font-variant-numeric:tabular-nums;text-decoration:none}
+.shotLink:hover{background:var(--color-muted,#edf1f6)}
+.root .linkShot{height:28px;min-height:28px;padding:0 4px;font-size:11px;color:var(--color-primary,#245784);gap:4px}
+.root .linkShot svg{width:13px;height:13px}
+.actionCell{width:188px;min-width:188px}
+.rowActions{display:flex;flex-wrap:nowrap;align-items:center;gap:4px}
+.root .rowActions button,.root .lockButton{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:6px;box-shadow:none;background:transparent}
+.root .rowActions button:hover:not(:disabled),.root .lockButton:hover{background:var(--color-muted,#edf1f6)}
+.root .rowActions button svg,.root .lockButton svg{width:16px;height:16px}
+.root .rowActions button:focus-visible,.root .lockButton:focus-visible{outline:2px solid var(--color-primary,#245784);outline-offset:2px}
+.lockCell{text-align:center;width:76px;min-width:76px}
+.root .audio{min-width:126px;align-items:flex-start}
+.root .audio button,.root .audio a{height:32px;min-height:32px;padding:0 8px;font-size:12px}
+.root .audio svg{width:14px;height:14px}
+.root .audio audio{width:200px;height:32px}
+@media(pointer:coarse){.root .rowActions{gap:8px}.root .rowActions button,.root .lockButton,.root .linkShot,.shotLink,.root .audio button,.root .audio a{min-width:44px;min-height:44px;height:44px}.actionCell{width:260px;min-width:260px}.root .table td{padding:12px 10px}}
