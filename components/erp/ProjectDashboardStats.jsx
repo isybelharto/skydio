@@ -11,7 +11,7 @@ export default function ProjectDashboardStats({project,members=[],refreshProject
   const [result,setResult]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[attempt,setAttempt]=useState(0);
   useEffect(()=>{
     const controller=new AbortController();
-    setLoading(true);setError('');setResult(null);
+    setLoading(true);setError('');
     fetch('/api/erp-project-studio?dashboard=1&project='+encodeURIComponent(project),{cache:'no-store',signal:controller.signal})
       .then(async response=>{const body=await response.json();if(!response.ok)throw Error(body.error||'Statistik belum tersedia.');return body;})
       .then(body=>{if(!controller.signal.aborted)setResult(body);})
@@ -19,11 +19,14 @@ export default function ProjectDashboardStats({project,members=[],refreshProject
       .finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return()=>controller.abort();
   },[project,attempt]);
+  useEffect(()=>{setResult(null);},[project]);
+  useEffect(()=>{const refresh=()=>{if(document.visibilityState==='visible')setAttempt(value=>value+1);};const timer=setInterval(refresh,60000);window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);return()=>{clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};},[project]);
   const stats=result?.stats;
-  const href=tab=>'/project?'+new URLSearchParams({project,tab});
+  const href=(tab,extra={})=>'/project?'+new URLSearchParams({project,tab,...extra});
+  const audioHref=extra=>href('asset',{'asset-group':'audio',...extra});
   const metrics=stats?[
     ['Aset',stats.assets,'asset'],['Episode',stats.episodes,'episode'],['ACT',stats.acts,'storyline'],['Plot',stats.plots,'storyline'],
-    ['Scene',stats.scenes,'scene'],['Shot',stats.shots,'storyline'],['Prompt shot',stats.prompts,'storyline'],['Clip shot',stats.clips,'storyline']
+    ['Scene',stats.scenes,'scene'],['Shot',stats.shots,'storyline'],['Prompt shot',stats.prompts,'storyline'],['Clip shot',stats.clips,'storyline'],['Aset terkait episode',stats.linkedAssets,'asset'],['Relasi aset episode',stats.assetLinks,'episode'],['Dialog',stats.dialogues,'audio'],['MP3 dialog',stats.audio,'audio']
   ]:[];
   return <div className="grid min-w-0 gap-3" aria-busy={loading}>
     <section>
@@ -34,8 +37,8 @@ export default function ProjectDashboardStats({project,members=[],refreshProject
       {loading&&<p role="status" className="module-note mt-3">Memuat statistik proyek…</p>}
       {error&&<p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
       {stats&&<>
-        <dl className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">{metrics.map(([label,value,tab])=><div key={label} className="min-w-0 rounded-md border border-border p-3">
-          <dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 text-2xl font-semibold tabular-nums"><Link href={href(tab)} className="hover:underline" aria-label={'Buka '+label+' '+number.format(value)}>{number.format(value)}</Link></dd>
+        <dl className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">{metrics.map(([label,value,tab])=><div key={label} className="min-w-0 rounded-md border border-border p-3">
+          <dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 text-2xl font-semibold tabular-nums"><Link href={tab==='audio'?audioHref():href(tab)} className="hover:underline" aria-label={'Buka '+label+' '+number.format(value)}>{number.format(value)}</Link></dd>
         </div>)}</dl>
         <p className="module-note mt-3">{stats.scenesWithShots} dari {stats.scenes} Scene memiliki shot · {stats.generated} Video Generated · {stats.finals} video final</p>
         <p className="module-note">Diperbarui {new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(new Date(result.updatedAt))} WIB</p>
@@ -55,10 +58,14 @@ export default function ProjectDashboardStats({project,members=[],refreshProject
           <p className="module-note mt-4">Media dihitung dari berkas utama aset yang tersimpan. Clip dihitung dari berkas yang terhubung pada shot.</p>
         </section>
       </div>
+      <section><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Dialog dan Voice Over</h2><Link href={audioHref()} className="text-sm text-primary hover:underline">Buka dialog &amp; MP3</Link></div>
+        <dl className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-4">{[['Dialog',stats.dialogues],['MP3 diunggah',stats.audio],['MP3 disetujui',stats.audioApproved],['MP3 belum diunggah',stats.dialogues-stats.audio],['MP3 ditolak',stats.audioRejected],['Peran belum cocok',stats.unmatchedSpeakers],['Scene dengan dialog',stats.scenesWithDialogue]].map(([label,value])=><div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{number.format(value)}</dd></div>)}</dl>
+      </section>
       <section className="min-w-0"><h2 className="font-semibold">Rekap per episode</h2>
-        <Table className="min-w-[1050px]"><TableHeader><TableRow>{['Episode','Judul','ACT','Plot','Scene','Shot','Prompt','Clip','Premis / Sinopsis','PIC','Mulai','Target selesai'].map(label=><TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
-          <TableBody>{stats.perEpisode.map(row=><TableRow key={row.id}><TableCell>{row.number}</TableCell><TableCell className="min-w-48 font-medium"><Link href={href('storyline')}>{row.title||'Episode tanpa judul'}</Link></TableCell>
+        <Table className="min-w-[1050px]"><TableHeader><TableRow>{['Episode','Judul','ACT','Plot','Scene','Shot','Prompt','Clip','Aset','Dialog','MP3','Premis / Sinopsis','PIC','Mulai','Target selesai'].map(label=><TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
+          <TableBody>{stats.perEpisode.map(row=><TableRow key={row.id}><TableCell>{row.number}</TableCell><TableCell className="min-w-48 font-medium"><Link href={href('storyline',{episode:row.id})}>{row.title||'Episode tanpa judul'}</Link></TableCell>
             {[row.acts,row.plots,row.scenes,row.shots,row.prompts,row.clips].map((value,index)=><TableCell key={index} className="tabular-nums">{number.format(value)}</TableCell>)}
+            <TableCell><Link className="text-primary hover:underline" href={href('storyline',{episode:row.id})}>{number.format(row.assets)}</Link></TableCell><TableCell><Link className="text-primary hover:underline" href={audioHref({episode:row.id})}>{number.format(row.dialogues)}</Link></TableCell><TableCell>{number.format(row.audio)}</TableCell>
             <TableCell>{row.premise?'Ada':'Belum'} / {row.synopsis?'Ada':'Belum'}</TableCell><TableCell className="min-w-32">{members.find(member=>member.id===row.pic)?.name||row.pic||'—'}</TableCell><TableCell className="whitespace-nowrap">{date(row.start)}</TableCell><TableCell className="whitespace-nowrap">{date(row.due)}</TableCell>
           </TableRow>)}</TableBody></Table>
         {!stats.episodes&&<p className="module-note mt-3">Belum ada episode pada proyek ini.</p>}

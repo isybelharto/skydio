@@ -31,9 +31,22 @@ test('shot requests use the session token, project filter and complete paginatio
   const documents=Array.from({length:501},(_,index)=>({scene_id:'s'+index,payload:{shots:[{id:'sh'+index,prompt:'Ready'}]}}));
   const result=await readProductionStats({auth:{authorize:async(session,module,project,edit)=>{assert.equal(project,'project-a');assert.equal(edit,false);}},client:{request:async(url,options)=>{
     assert.equal(options.token,'synthetic');urls.push(url);
+    if(url==='/rest/v1/rpc/erp_project_dialogues'){assert.equal(options.method,'POST');assert.equal(options.body.project_key,'project-a');assert.equal(options.body.operation,'read');return {rows:[]};}
     const params=new URL('http://local'+url).searchParams;
     assert.equal(params.get('project_id'),'eq.project-a');
     const offset=Number(params.get('offset'));return documents.slice(offset,offset+500);
   }}},{token:'synthetic'},{read:async()=>({revision:45,rows:{Scene:documents.map(row=>({id:row.scene_id}))}})},'project-a');
-  assert.equal(urls.length,2);assert.equal(result.stats.shots,501);assert.equal(result.revision,45);
+  assert.equal(urls.length,3);assert.equal(result.stats.shots,501);assert.equal(result.revision,45);
+});
+
+test('episode asset links count existing UUIDs once and dialogue MP3 uses only the active take',()=>{
+ const rows={Asset:[{id:'a'},{id:'b'}],Episode:[{id:'ep1',Episode:'1','Asset Character Sheet':['a','a','deleted'],'Voice Over':['b']},{id:'ep2',Episode:'2','Asset Character Sheet':['a']}],Scene:[{id:'s1',Episode:'ep1'},{id:'s2',Episode:'ep2'}]};
+ const dialogues=[{id:'d1',episode_id:'ep1',scene_id:'s1',speaker_asset_id:'a',active_media_id:'current',media:[{id:'old',file:{key:'old'},status:'Approved'},{id:'current',file:{key:'current'},status:'Ditolak'}]},
+ {id:'d2',episode_id:'ep2',scene_id:'s2',media:[]},{id:'archived',episode_id:'ep1',scene_id:'s1',archived_at:'2026-12-11'},
+ {id:'foreign',episode_id:'other',scene_id:'s1'},{id:'missing',episode_id:'ep1',scene_id:'removed'}];
+ const result=productionStats(rows,[],dialogues);
+ assert.equal(result.assets,2);assert.equal(result.linkedAssets,2);assert.equal(result.assetLinks,3);
+ assert.deepEqual(result.perEpisode.map(ep=>[ep.assets,ep.dialogues,ep.audio]),[[2,1,1],[1,1,0]]);
+ assert.equal(result.dialogues,2);assert.equal(result.audio,1);assert.equal(result.audioApproved,0);assert.equal(result.audioRejected,1);
+ assert.equal(result.unmatchedSpeakers,1);assert.equal(result.scenesWithDialogue,2);
 });
